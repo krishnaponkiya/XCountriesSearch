@@ -5,7 +5,6 @@ import "./App.css";
 function App() {
   const [countries, setCountries] = useState([]);
   const [search, setSearch] = useState("");
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchCountries = async () => {
@@ -15,15 +14,16 @@ function App() {
         );
 
         if (!response.ok) {
-          throw new Error("Failed to fetch countries");
+          throw new Error("API request failed");
         }
 
         const data = await response.json();
+
+        console.log("Countries API response:", data);
+
         setCountries(data);
       } catch (error) {
         console.error("Error fetching countries:", error);
-      } finally {
-        setLoading(false);
       }
     };
 
@@ -31,7 +31,7 @@ function App() {
   }, []);
 
   const filteredCountries = countries.filter((country) =>
-    country.common?.toLowerCase().includes(search?.toLowerCase())
+    country.common.toLowerCase().includes(search.trim().toLowerCase())
   );
 
   return (
@@ -45,21 +45,14 @@ function App() {
         onChange={(e) => setSearch(e.target.value)}
       />
 
-      {loading ? (
-        <p>Loading countries...</p>
-      ) : (
-        <div className="countriesContainer">
-          {filteredCountries.map((country) => (
-            <div className="countryCard" key={country.name}>
-              <img
-                src={country.png}
-                alt={`${country.common} flag`}
-              />
-              <p>{country.name}</p>
-            </div>
-          ))}
-        </div>
-      )}
+      <div className="countriesContainer">
+        {filteredCountries.map((country) => (
+          <div className="countryCard" key={country.abbr || country.common}>
+            <img src={country.png} alt={country.common} />
+            <p>{country.common}</p>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
